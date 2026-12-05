@@ -1,4 +1,4 @@
-export const WHATSAPP_PHONE = '5588997993046';
+export const WHATSAPP_PHONE = '5588981077203';
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}`;
 
 export function getWhatsAppUrl(message?: string) {
