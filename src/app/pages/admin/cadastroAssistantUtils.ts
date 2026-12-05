@@ -21,6 +21,7 @@ export type CadastroAssistantResult = {
   videos: StorageVideoItem[];
   totalImages: number;
   totalVideos: number;
+  nearbyPoints: string[];
 };
 
 export const INITIAL_ASSISTANT_FORM: CadastroAssistantForm = {
@@ -58,6 +59,52 @@ export function getAssistantUnitFolder(category: string, unit: string) {
   return category === 'flat' ? `Flat ${trimmedUnit}` : `Room ${trimmedUnit}`;
 }
 
+export function selectDiverseMedia<T>(items: T[], limit = 15) {
+  if (items.length <= limit) return items;
+  const selected: T[] = [];
+  const step = (items.length - 1) / (limit - 1);
+  for (let index = 0; index < limit; index += 1) {
+    selected.push(items[Math.round(index * step)]);
+  }
+  return selected;
+}
+
+const NEARBY_POINTS_BY_AREA: Record<string, string[]> = {
+  acton: ['Acton Town Station', 'South Acton Station', 'Acton Park', 'Morrisons Acton', 'Acton High Street', 'Gunnersbury Park'],
+  brixton: ['Brixton Station', 'Brixton Village', 'Brockwell Park', 'Brixton Market', 'O2 Academy Brixton', 'Brixton Recreation Centre'],
+  camberwell: ['Denmark Hill Station', 'Camberwell Green', 'King’s College Hospital', 'Camberwell Leisure Centre', 'Ruskin Park', 'Camberwell High Street'],
+  croydon: ['East Croydon Station', 'West Croydon Station', 'Whitgift Centre', 'Boxpark Croydon', 'Croydon University Hospital', 'Wandle Park'],
+  ealing: ['Ealing Broadway Station', 'Ealing Common', 'Ealing Broadway Shopping Centre', 'Walpole Park', 'Ealing Hospital', 'Pitshanger Park'],
+  edmonton: ['Edmonton Green Station', 'Edmonton Green Shopping Centre', 'Pymmes Park', 'North Middlesex Hospital', 'Angel Edmonton', 'Edmonton Green Library'],
+  enfield: ['Enfield Town Station', 'Enfield Town Centre', 'Enfield Town Park', 'Riverside Shopping Centre', 'Enfield Chase Station', 'Enfield Civic Centre'],
+  greenford: ['Greenford Station', 'Greenford Broadway', 'Ruislip Road Retail Park', 'Perivale Park', 'Brent Valley Golf Course', 'Westway Cross Retail Park'],
+  lewisham: ['Lewisham Station (estação de trem)', 'Lewisham Shopping Centre (centro comercial)', 'Tesco Lewisham (mercado)', 'Boots Lewisham (farmácia)', 'University Hospital Lewisham (hospital)', 'Ladywell Fields (parque)'],
+  mitcham: ['Mitcham Junction Station', 'Mitcham Town Centre', 'Mitcham Common', 'Mitcham Library', 'Mitcham Sports Club', 'Streatham Common'],
+  neasden: ['Neasden Station', 'Neasden Shopping Centre', 'Gladstone Park', 'Wembley Park Station', 'Brent Cross Shopping Centre', 'Neasden Temple'],
+  norwood: ['West Norwood Station', 'West Norwood Health and Leisure Centre', 'Norwood Road', 'West Norwood Library', 'Norwood Park', 'Crystal Palace Park'],
+  streatham: ['Streatham Station', 'Streatham High Road', 'Streatham Common', 'Streatham Ice and Leisure Centre', 'Tooting Bec Common', 'Streatham Vale'],
+  tooting: ['Tooting Broadway Station', 'Tooting Bec Station', 'Tooting Market', 'St George’s Hospital', 'Tooting Bec Common', 'Wandsworth Common'],
+  wembley: ['Wembley Park Station', 'Wembley Stadium', 'London Designer Outlet', 'Wembley Central Station', 'Fryent Country Park', 'Wembley High Road'],
+  willesden: ['Willesden Green Station', 'Willesden Junction Station', 'Willesden High Road', 'Roundwood Park', 'Dollis Hill Park', 'Brent Cross Shopping Centre'],
+};
+
+export function getNearbyPointSuggestions(localArea: string, postcode: string) {
+  const area = simplifyAssistantText(localArea);
+  const known = Object.entries(NEARBY_POINTS_BY_AREA).find(([key]) => area.includes(key));
+  if (known) return known[1];
+  const district = postcode.trim().toUpperCase();
+  return district
+    ? [
+        `Estação de trem próxima de ${localArea || district}`,
+        `Mercado próximo de ${localArea || district}`,
+        `Farmácia próxima de ${localArea || district}`,
+        `Centro comercial em ${localArea || district}`,
+        `Hospital ou centro de saúde próximo de ${localArea || district}`,
+        `Parque próximo de ${localArea || district}`,
+      ]
+    : [];
+}
+
 export function getAssistantType(category: string, bedrooms: string) {
   if (category === 'flat') {
     const count = Number(bedrooms) || 1;
@@ -76,9 +123,6 @@ function getAssistantTitle(form: CadastroAssistantForm) {
 
 function getAssistantLongDescription(form: CadastroAssistantForm) {
   const type = getAssistantType(form.category, form.bedrooms);
-  const publicStreet = removeHouseNumber(form.address) || form.address;
-  const area = form.localArea.trim();
-  const postcode = form.postcode.trim().toUpperCase();
   const price = form.price.trim()
     ? `£${form.price.trim().replace(/^£/, '')}/week`
     : 'Preço sob consulta';
@@ -88,11 +132,9 @@ function getAssistantLongDescription(form: CadastroAssistantForm) {
   return [
     '✨ Destaques do imóvel:',
     '',
-    isFlat ? `${type} totalmente privativo` : `${type} confortável e bem localizado`,
+    `🏡 ${type}`,
     '',
-    isFlat
-      ? `🛏️ Ideal para até ${form.people || '2'} pessoas`
-      : '🛏️ Quarto funcional e confortável',
+    isFlat ? `🛏️ Ideal para até ${form.people || '2'} pessoas` : '🛏️ Quarto funcional e confortável',
     '',
     isFlat ? '🍳 Cozinha privativa e funcional' : '🍳 Cozinha compartilhada e equipada',
     '',
@@ -104,9 +146,12 @@ function getAssistantLongDescription(form: CadastroAssistantForm) {
     '',
     availability,
     '',
-    `📍 Localização: ${[publicStreet, area].filter(Boolean).join(', ')}${postcode ? ` - ${postcode}` : ''}`,
+    'Para entrar:',
     '',
-    `💷 ${price}`,
+    '- 2 semanas de depósito',
+    '- 2 semanas de aluguel',
+    '',
+    `💰 ${price}`,
   ].join('\n');
 }
 
@@ -137,7 +182,6 @@ export function applyAssistantToProperty(
     : current.price;
   const images = result?.images.map((item) => item.url) || [];
   const video = result?.videos[0]?.url || current.video || '';
-  const publicStreet = removeHouseNumber(form.address);
   const area = form.localArea.trim();
   const postcode = form.postcode.trim().toUpperCase();
 
@@ -159,12 +203,13 @@ export function applyAssistantToProperty(
     moveInDate: form.moveInDate || current.moveInDate,
     description:
       form.category === 'flat'
-        ? `${type} em ${area || publicStreet}, ideal para até ${form.people || '2'} pessoas.`
-        : `${type} em ${area || publicStreet}, com boa localização e processo simples.`,
+        ? `${type} em ${area || 'Londres'}${postcode ? ` (${postcode})` : ''}, ideal para até ${form.people || '2'} pessoas.`
+        : `${type} em ${area || 'Londres'}${postcode ? ` (${postcode})` : ''}, com boa localização e processo simples.`,
     longDescription: getAssistantLongDescription(form),
     images: images.length ? images : current.images,
     image: images[0] || current.image,
     video,
+    nearbyStations: result?.nearbyPoints?.length ? result.nearbyPoints : current.nearbyStations,
     listed: true,
     available: true,
     status: 'available',
