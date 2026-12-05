@@ -45,7 +45,7 @@ export function AdminLibraryPage({
           <input
             {...({
               type: 'file',
-              accept: 'image/*',
+              accept: 'image/*,video/mp4,video/quicktime,video/webm',
               multiple: true,
               disabled: isUploading,
               webkitdirectory: '',

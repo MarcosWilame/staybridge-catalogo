@@ -56,6 +56,7 @@ import {
   type StorageImageItem,
   type StorageVideoItem,
   uploadLibraryImageToStorage,
+  uploadLibraryVideoToStorage,
 } from '../data/supabaseProperties';
 import { buildEuroPrice, formatEuroPrice, getPricePeriod, getPriceValue } from '../utils/price';
 import {
@@ -397,8 +398,8 @@ export function AdminPage() {
 
     if (!files.length) return;
 
-    const imageFiles = files
-      .filter((file) => file.type.startsWith('image/'))
+    const mediaFiles = files
+      .filter((file) => file.type.startsWith('image/') || file.type.startsWith('video/'))
       .sort((a, b) => {
         const pathA = a.webkitRelativePath || a.name;
         const pathB = b.webkitRelativePath || b.name;
@@ -408,8 +409,8 @@ export function AdminPage() {
         });
       });
 
-    if (!imageFiles.length) {
-      alert('Selecione uma pasta com imagens validas');
+    if (!mediaFiles.length) {
+      alert('Selecione uma pasta com imagens ou vídeos válidos');
       return;
     }
 
@@ -427,16 +428,15 @@ export function AdminPage() {
     try {
       const failedFiles: Array<{ path: string; error: string }> = [];
 
-      for (const [index, file] of imageFiles.entries()) {
-        setLibraryUploadProgress(`${index + 1}/${imageFiles.length}`);
+      for (const [index, file] of mediaFiles.entries()) {
+        setLibraryUploadProgress(`${index + 1}/${mediaFiles.length}`);
         const filePath = file.webkitRelativePath || file.name;
 
         try {
-          await uploadLibraryImageToStorage({
-            file,
-            accessToken: session.access_token,
-            relativePath: filePath,
-          });
+          const upload = file.type.startsWith('video/')
+            ? uploadLibraryVideoToStorage
+            : uploadLibraryImageToStorage;
+          await upload({ file, accessToken: session.access_token, relativePath: filePath });
 
           uploadedCount += 1;
         } catch (error) {

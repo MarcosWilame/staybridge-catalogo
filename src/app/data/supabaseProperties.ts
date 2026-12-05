@@ -412,6 +412,24 @@ export async function uploadLibraryImageToStorage({
   return getStoragePublicUrl(objectPath);
 }
 
+export async function uploadLibraryVideoToStorage({
+  file,
+  accessToken,
+  relativePath,
+}: {
+  file: File;
+  accessToken: string;
+  relativePath?: string;
+}) {
+  if (!isSupabaseConfigured()) throw new Error('Supabase nao configurado');
+  validateUploadFile(file, 'video');
+  const cleanRelativePath = sanitizeStoragePath(relativePath || file.name) || `video-${Date.now()}.mp4`;
+  const objectPath = `library/${cleanRelativePath}`;
+  void accessToken;
+  await uploadWithSignedUrl(file, objectPath);
+  return getStoragePublicUrl(objectPath);
+}
+
 export async function uploadPropertyVideoToStorage({
   file,
   propertyId,
