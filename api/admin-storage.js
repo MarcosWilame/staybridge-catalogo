@@ -41,7 +41,13 @@ export default async function handler(req, res) {
       method: 'POST',
       body: { limit: 100, offset: 0, prefix, sortBy: { column: 'name', order: 'asc' } },
     });
-    if (!response.ok) return res.status(502).json({ error: 'Unable to list storage' });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      return res.status(response.status === 401 || response.status === 403 ? response.status : 502).json({
+        error: 'Unable to list storage',
+        detail: detail.slice(0, 500),
+      });
+    }
     return res.status(200).json(await response.json());
   }
 

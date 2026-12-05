@@ -90,7 +90,7 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
     const error = Object.assign(
-      new Error(detail?.error || `Falha administrativa (${response.status})`),
+      new Error(detail?.detail ? `${detail.error || 'Falha administrativa'}: ${detail.detail}` : detail?.error || `Falha administrativa (${response.status})`),
       { statusCode: response.status, quality: detail?.quality }
     );
     throw error;
