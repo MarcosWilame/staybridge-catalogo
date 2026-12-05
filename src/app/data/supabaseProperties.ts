@@ -122,7 +122,12 @@ function sanitizeStoragePath(value: string) {
 }
 
 function getStoragePublicUrl(objectPath: string) {
-  return `/api/property-media?path=${encodeURIComponent(objectPath)}`;
+  if (!SUPABASE_URL) return '';
+  const encodedPath = objectPath
+    .split('/')
+    .map((part) => encodeURIComponent(part))
+    .join('/');
+  return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${encodedPath}`;
 }
 
 async function listStorageObjects(prefix: string, accessToken: string) {
