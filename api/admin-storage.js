@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     const response = await supabaseRequest(`/storage/v1/object/list/${encodeURIComponent(BUCKET)}`, {
       token: storageToken,
       method: 'POST',
-      body: { limit: 1000, offset: 0, prefix, sortBy: { column: 'name', order: 'asc' } },
+      body: { limit: 100, offset: 0, prefix, sortBy: { column: 'name', order: 'asc' } },
     });
     if (!response.ok) return res.status(502).json({ error: 'Unable to list storage' });
     return res.status(200).json(await response.json());
