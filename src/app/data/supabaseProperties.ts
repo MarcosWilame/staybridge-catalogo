@@ -125,23 +125,6 @@ function getStoragePublicUrl(objectPath: string) {
   return `/api/property-media?path=${encodeURIComponent(objectPath)}`;
 }
 
-function getPropertyMediaProxyUrl(value: string) {
-  try {
-    const url = new URL(value);
-    const markers = [
-      `/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/`,
-      `/storage/v1/object/sign/${SUPABASE_STORAGE_BUCKET}/`,
-      `/storage/v1/object/authenticated/${SUPABASE_STORAGE_BUCKET}/`,
-    ];
-    const marker = markers.find((entry) => url.pathname.includes(entry));
-    if (!marker) return '';
-    const path = decodeURIComponent(url.pathname.slice(url.pathname.indexOf(marker) + marker.length));
-    return getStoragePublicUrl(path);
-  } catch {
-    return '';
-  }
-}
-
 async function listStorageObjects(prefix: string, accessToken: string) {
   if (!isSupabaseConfigured()) {
     throw new Error('Supabase nao configurado');
@@ -405,7 +388,7 @@ export async function uploadLibraryImageToStorage({
 
   const cleanRelativePath =
     sanitizeStoragePath(relativePath || file.name) || `image-${Date.now()}`;
-  const objectPath = `library/${cleanRelativePath}`;
+  const objectPath = cleanRelativePath;
   void accessToken;
   await uploadWithSignedUrl(file, objectPath);
 
@@ -424,7 +407,7 @@ export async function uploadLibraryVideoToStorage({
   if (!isSupabaseConfigured()) throw new Error('Supabase nao configurado');
   validateUploadFile(file, 'video');
   const cleanRelativePath = sanitizeStoragePath(relativePath || file.name) || `video-${Date.now()}.mp4`;
-  const objectPath = `library/${cleanRelativePath}`;
+  const objectPath = cleanRelativePath;
   void accessToken;
   await uploadWithSignedUrl(file, objectPath);
   return getStoragePublicUrl(objectPath);
@@ -602,7 +585,9 @@ export function normalizeImageUrl(value: string) {
     return `https://drive.google.com/thumbnail?id=${driveFileId}&sz=w2000`;
   }
 
-  return getPropertyMediaProxyUrl(trimmed) || trimmed;
+  // Public Supabase objects must remain public URLs for visitors. The proxy
+  // path is admin-only and would return 404 without the admin session cookie.
+  return trimmed;
 }
 
 export function normalizeVideoUrl(value: string) {
@@ -631,7 +616,9 @@ export function normalizeVideoUrl(value: string) {
     return `https://drive.google.com/file/d/${driveFileId}/preview`;
   }
 
-  return getPropertyMediaProxyUrl(trimmed) || trimmed;
+  // Public Supabase objects must remain public URLs for visitors. The proxy
+  // path is admin-only and would return 404 without the admin session cookie.
+  return trimmed;
 }
 
 function getGoogleDriveFileId(url: string) {

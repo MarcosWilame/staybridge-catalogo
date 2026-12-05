@@ -472,7 +472,7 @@ export function AdminPage() {
       }
 
       if (isStorageBrowserOpen) {
-        void handleOpenStorageFolder('library');
+        void handleOpenStorageFolder('');
       }
     } catch (error) {
       const message =
