@@ -618,10 +618,34 @@ export function AdminPage() {
         prefix,
       });
 
+      // Recent catalog media is hosted by Cloudinary while legacy library
+      // media may live in Supabase Storage. Keep the admin browser useful in
+      // both configurations by showing media already linked to catalog items
+      // when the Supabase bucket is empty.
+      const linkedImages = prefix
+        ? []
+        : properties.flatMap((property) =>
+            property.images.filter((url): url is string => Boolean(url)).map((url, index) => ({
+              name: `#${property.id} ${property.title} — imagem ${index + 1}`,
+              path: url,
+              url,
+            }))
+          );
+      const linkedVideos = prefix
+        ? []
+        : properties
+            .filter((property): property is typeof property & { video: string } => Boolean(property.video))
+            .map((property) => ({
+              name: `#${property.id} ${property.title} — vídeo`,
+              path: property.video,
+              url: property.video,
+            }));
+      const hasSupabaseMedia = result.folders.length || result.images.length || result.videos.length;
+
       setStorageFolderPath(prefix);
       setStorageFolders(result.folders);
-      setStorageFolderImages(result.images);
-      setStorageFolderVideos(result.videos);
+      setStorageFolderImages(hasSupabaseMedia ? result.images : linkedImages);
+      setStorageFolderVideos(hasSupabaseMedia ? result.videos : linkedVideos);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erro ao abrir pasta';
       setSyncError(message);
@@ -1316,6 +1340,7 @@ export function AdminPage() {
                     properties: 'Consulte, filtre e altere o status dos imóveis.',
                     registration: 'Preencha, revise e publique o anúncio.',
                     library: 'Organize imagens e vídeos armazenados no Supabase.',
+                    sync: 'Compare o inventário e revise divergências.',
                     trash: 'Restaure ou exclua definitivamente imóveis removidos.',
                   }[adminView]}
                 </p>
@@ -1549,7 +1574,7 @@ export function AdminPage() {
         )}
 
         {adminView === 'sync' && (
-          <InventorySync properties={activeProperties} onApply={handleApplyInventorySync} />
+          <InventorySync properties={properties} onApply={handleApplyInventorySync} />
         )}
 
         {/* FORM */}
