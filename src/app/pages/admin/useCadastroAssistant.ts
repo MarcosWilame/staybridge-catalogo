@@ -9,6 +9,8 @@ import {
   INITIAL_ASSISTANT_FORM,
   getAssistantUnitFolder,
   simplifyAssistantText,
+  getNearbyPointSuggestions,
+  selectDiverseMedia,
   type CadastroAssistantForm,
   type CadastroAssistantResult,
 } from './cadastroAssistantUtils';
@@ -42,8 +44,8 @@ export function useCadastroAssistant({
       return;
     }
 
-    const regionFolder = form.region === 'north' ? 'NORTH-PICS' : 'SOUTH-PICS';
-    const rootPath = `library/${regionFolder}`;
+    const regionFolder = form.region === 'north' ? 'NORTH' : 'SOUTH';
+    const rootPath = regionFolder;
     const addressSlug = simplifyAssistantText(form.address);
     const unitFolder = getAssistantUnitFolder(form.category, form.unit);
     const unitSlug = simplifyAssistantText(unitFolder);
@@ -61,9 +63,10 @@ export function useCadastroAssistant({
         accessToken: session.access_token,
         prefix: rootPath,
       });
-      const addressFolder = root.folders.find(
-        (folder) => simplifyAssistantText(folder.name) === addressSlug
-      );
+      const addressFolder = root.folders.find((folder) => {
+        const folderSlug = simplifyAssistantText(folder.name);
+        return folderSlug === addressSlug || addressSlug.includes(folderSlug) || folderSlug.includes(addressSlug);
+      });
 
       if (!addressFolder) {
         onMessage(`Pasta do endereço não encontrada em ${rootPath}`);
@@ -91,10 +94,11 @@ export function useCadastroAssistant({
       ]);
       const nextResult: CadastroAssistantResult = {
         path: targetPath,
-        images: allImages.slice(0, 15),
+        images: selectDiverseMedia(allImages, 15),
         videos: targetContent.videos.slice(0, 3),
         totalImages: allImages.length,
         totalVideos: targetContent.videos.length,
+        nearbyPoints: getNearbyPointSuggestions(form.localArea, form.postcode),
       };
 
       setResult(nextResult);

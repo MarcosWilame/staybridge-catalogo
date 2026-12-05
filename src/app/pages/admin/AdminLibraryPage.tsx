@@ -38,7 +38,7 @@ export function AdminLibraryPage({
         <div>
           <h2 className="text-2xl font-extrabold text-[var(--green-dark)]">Biblioteca</h2>
           <p className="mt-1 text-sm font-semibold text-gray-500">
-            Navegue pelas pastas do Supabase e pela mídia já vinculada aos imóveis.
+            Navegue pelas pastas de imagens e vídeos do Supabase Storage.
           </p>
         </div>
         <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-[var(--green-dark)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--green-medium)]">
