@@ -53,7 +53,9 @@ function mediaUrl(value, privateMediaReference = '') {
     const marker = storageMarkers.find((entry) => url.pathname.includes(entry));
     if (marker) {
       const path = decodeURIComponent(url.pathname.slice(url.pathname.indexOf(marker) + marker.length));
-      return path ? privateMediaReference : '';
+      // The property-images bucket is public. Preserve its public URL so the
+      // catalogue can load media for visitors without an admin session.
+      return path ? url.toString() : '';
     }
     return url.toString();
   } catch {
