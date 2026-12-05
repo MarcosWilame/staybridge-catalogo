@@ -617,6 +617,7 @@ export function normalizeVideoUrl(value: string) {
       'youtube.com',
       'www.youtube.com',
       'youtu.be',
+      'res.cloudinary.com',
       'supabase.co',
       ...(supabaseHostname ? [supabaseHostname] : []),
     ])
