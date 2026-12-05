@@ -2,7 +2,6 @@ import { assertSameOrigin, getSupabaseConfig, requireAdmin, supabaseRequest } fr
 import { applyApiSecurityHeaders, enforceRateLimit } from './_security.js';
 
 const BUCKET = process.env.SUPABASE_STORAGE_BUCKET || process.env.VITE_SUPABASE_STORAGE_BUCKET || 'property-images';
-const STORAGE_ADMIN_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || '';
 const IMAGE_TYPES = new Set(['image/avif', 'image/gif', 'image/jpeg', 'image/png', 'image/webp']);
 const VIDEO_TYPES = new Set(['video/mp4', 'video/quicktime', 'video/webm']);
 
@@ -32,7 +31,7 @@ export default async function handler(req, res) {
 
   const admin = await requireAdmin(req, res);
   if (!admin) return;
-  const storageToken = STORAGE_ADMIN_KEY || admin.accessToken;
+  const storageToken = admin.accessToken;
 
   if (req.method === 'GET') {
     const prefix = sanitizeStoragePath(req.query?.prefix || '');
