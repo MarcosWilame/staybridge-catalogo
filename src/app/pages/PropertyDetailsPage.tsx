@@ -866,7 +866,7 @@ export function PropertyDetailsPage() {
                 <p className="mb-2 text-xs font-extrabold uppercase tracking-[.16em] text-[var(--green-medium)]">
                   Sobre este espaço
                 </p>
-                <p className="max-w-3xl text-base leading-8 text-gray-700">
+                <p className="max-w-3xl whitespace-pre-line break-words text-base leading-8 text-gray-700">
                   {property.description || property.longDescription}
                 </p>
               </section>
