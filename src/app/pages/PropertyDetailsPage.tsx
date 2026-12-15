@@ -866,9 +866,18 @@ export function PropertyDetailsPage() {
                 <p className="mb-2 text-xs font-extrabold uppercase tracking-[.16em] text-[var(--green-medium)]">
                   Sobre este espaço
                 </p>
-                <p className="max-w-3xl whitespace-pre-line break-words text-base leading-8 text-gray-700">
-                  {property.description || property.longDescription}
-                </p>
+                <div className="max-w-3xl break-words text-base leading-8 text-gray-700">
+                  {(property.description || property.longDescription)
+                    .split(/\r?\n/)
+                    .map((line, index) => (
+                      <span
+                        key={`${index}-${line}`}
+                        className={line.trim() ? 'block' : 'block h-3'}
+                      >
+                        {line || '\u00a0'}
+                      </span>
+                    ))}
+                </div>
               </section>
             )}
 
