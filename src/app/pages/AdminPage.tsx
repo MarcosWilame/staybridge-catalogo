@@ -487,7 +487,7 @@ export function AdminPage() {
 
   const handleSearchStorageImages = async () => {
     if (!session || !hasSupabaseConfig()) {
-      alert('Entre no admin e confira a configuracao do Supabase antes de buscar imagens');
+      alert('Entre no admin antes de buscar imagens no Cloudinary');
       return;
     }
 
@@ -503,8 +503,8 @@ export function AdminPage() {
       setStorageImageResults(results);
       setSyncMessage(
         results.length
-          ? `${results.length} imagens encontradas no Supabase`
-          : 'Nenhuma imagem encontrada no Supabase'
+          ? `${results.length} imagens encontradas no Cloudinary`
+          : 'Nenhuma imagem encontrada no Cloudinary'
       );
       setTimeout(() => setSyncMessage(''), 3000);
     } catch (error) {
@@ -518,7 +518,7 @@ export function AdminPage() {
 
   const handleSearchStorageVideos = async () => {
     if (!session || !hasSupabaseConfig()) {
-      alert('Entre no admin e confira a configuracao do Supabase antes de buscar videos');
+      alert('Entre no admin antes de buscar videos no Cloudinary');
       return;
     }
 
@@ -534,8 +534,8 @@ export function AdminPage() {
       setStorageVideoResults(results);
       setSyncMessage(
         results.length
-          ? `${results.length} videos encontrados no Supabase`
-          : 'Nenhum video encontrado no Supabase'
+          ? `${results.length} videos encontrados no Cloudinary`
+          : 'Nenhum video encontrado no Cloudinary'
       );
       setTimeout(() => setSyncMessage(''), 3000);
     } catch (error) {
@@ -604,7 +604,7 @@ export function AdminPage() {
 
   const handleOpenStorageFolder = async (prefix = '') => {
     if (!session || !hasSupabaseConfig()) {
-      alert('Entre no admin e confira a configuracao do Supabase antes de abrir as pastas');
+      alert('Entre no admin antes de abrir as pastas do Cloudinary');
       return;
     }
 
@@ -1315,7 +1315,7 @@ export function AdminPage() {
                     overview: 'Acompanhe disponibilidade, status e distribuição do catálogo.',
                     properties: 'Consulte, filtre e altere o status dos imóveis.',
                     registration: 'Preencha, revise e publique o anúncio.',
-                    library: 'Organize imagens e vídeos armazenados no Supabase.',
+                    library: 'Organize imagens e vídeos armazenados no Cloudinary.',
                     sync: 'Compare o inventário e revise divergências.',
                     trash: 'Restaure ou exclua definitivamente imóveis removidos.',
                   }[adminView]}
@@ -1327,7 +1327,7 @@ export function AdminPage() {
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--surface-border)] bg-[var(--gray-light)] px-5 py-3 text-sm md:px-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 font-semibold text-gray-700 shadow-sm">
               <Cloud className="h-4 w-4" />
-              Fonte ativa: Supabase
+              Fonte ativa: Cloudinary
             </span>
 
             {session.user?.email && (
@@ -1907,7 +1907,7 @@ export function AdminPage() {
                     onChange={(e) => setStorageImageSearch(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearchStorageImages()}
                     className={adminInputClass}
-                    placeholder="Buscar imagens no Supabase por nome, pasta ou imóvel"
+                    placeholder="Buscar imagens no Cloudinary por nome, pasta ou imóvel"
                   />
                   <button
                     type="button"
@@ -2122,7 +2122,7 @@ export function AdminPage() {
                       onChange={(e) => setStorageVideoSearch(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearchStorageVideos()}
                       className={adminInputClass}
-                      placeholder="Buscar videos no Supabase por nome, pasta ou imovel"
+                  placeholder="Buscar videos no Cloudinary por nome, pasta ou imovel"
                     />
                     <button
                       type="button"

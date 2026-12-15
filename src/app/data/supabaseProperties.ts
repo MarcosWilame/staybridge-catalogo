@@ -191,6 +191,11 @@ export async function listPropertyStorageFolder({
   accessToken: string;
   prefix?: string;
 }) {
+  const cloudinary = await adminRequest<{ folders: StorageFolderItem[]; images: StorageImageItem[]; videos: StorageVideoItem[] }>(
+    `/api/admin-cloudinary?prefix=${encodeURIComponent(prefix)}`
+  );
+  return cloudinary;
+  /* legacy Supabase browser retained below for rollback
   const items = await listStorageObjects(prefix, accessToken);
   const folders: StorageFolderItem[] = [];
   const images: StorageImageItem[] = [];
@@ -225,7 +230,7 @@ export async function listPropertyStorageFolder({
     });
   }
 
-  return { folders, images, videos };
+  return { folders, images, videos }; */
 }
 
 export async function listPropertyImagesInStorageFolder({
@@ -271,6 +276,11 @@ export async function searchPropertyImagesInStorage({
   query: string;
   limit?: number;
 }) {
+  const cloudinary = await adminRequest<{ images: StorageImageItem[] }>(
+    `/api/admin-cloudinary?query=${encodeURIComponent(query)}`
+  );
+  return cloudinary.images.slice(0, limit);
+  /* legacy Supabase search retained below for rollback
   const normalizedQuery = query.trim().toLowerCase();
   const results: StorageImageItem[] = [];
 
@@ -303,7 +313,7 @@ export async function searchPropertyImagesInStorage({
   };
 
   await walk('', 0);
-  return results;
+  return results; */
 }
 
 export async function searchPropertyVideosInStorage({
@@ -315,6 +325,11 @@ export async function searchPropertyVideosInStorage({
   query: string;
   limit?: number;
 }) {
+  const cloudinary = await adminRequest<{ videos: StorageVideoItem[] }>(
+    `/api/admin-cloudinary?query=${encodeURIComponent(query)}`
+  );
+  return cloudinary.videos.slice(0, limit);
+  /* legacy Supabase search retained below for rollback
   const normalizedQuery = query.trim().toLowerCase();
   const results: StorageVideoItem[] = [];
 
@@ -347,7 +362,7 @@ export async function searchPropertyVideosInStorage({
   };
 
   await walk('', 0);
-  return results;
+  return results; */
 }
 
 export async function uploadPropertyImageToStorage({
@@ -583,6 +598,7 @@ export function normalizeImageUrl(value: string) {
   ) {
     return '';
   }
+  if (isIncompleteStorageMediaUrl(trimmed)) return '';
 
   const driveFileId = getGoogleDriveFileId(trimmed);
 
@@ -614,6 +630,7 @@ export function normalizeVideoUrl(value: string) {
   ) {
     return '';
   }
+  if (isIncompleteStorageMediaUrl(trimmed)) return '';
 
   const driveFileId = getGoogleDriveFileId(trimmed);
 
@@ -624,6 +641,16 @@ export function normalizeVideoUrl(value: string) {
   // Public Supabase objects must remain public URLs for visitors. The proxy
   // path is admin-only and would return 404 without the admin session cookie.
   return trimmed;
+}
+
+function isIncompleteStorageMediaUrl(value: string) {
+  try {
+    const url = new URL(value);
+    if (!url.pathname.includes('/storage/v1/object/')) return false;
+    return !/\.(?:avif|gif|jpe?g|png|webp|bmp|heic|mp4|webm|mov|m4v)(?:$|\/)/i.test(decodeURIComponent(url.pathname));
+  } catch {
+    return false;
+  }
 }
 
 function getGoogleDriveFileId(url: string) {
