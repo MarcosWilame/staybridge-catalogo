@@ -27,6 +27,17 @@ async function resources(resourceType, prefix) {
   return output;
 }
 
+async function listCloudinaryFolders(prefix) {
+  const path = [ROOT.replace(/\/+$/g, ''), prefix].filter(Boolean).join('/');
+  const url = new URL(`https://api.cloudinary.com/v1_1/${CLOUD}/folders/${path}`);
+  const response = await fetch(url, {
+    headers: { Authorization: `Basic ${Buffer.from(`${API_KEY}:${API_SECRET}`).toString('base64')}` },
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || `Cloudinary folders ${response.status}`);
+  return data.folders || [];
+}
+
 export default async function handler(req, res) {
   applyApiSecurityHeaders(res);
   res.setHeader('Cache-Control', 'no-store');
@@ -39,7 +50,11 @@ export default async function handler(req, res) {
     const requestedPrefix = String(req.query?.prefix || '').replace(/^\/+|\/+$/g, '');
     const query = String(req.query?.query || '').trim().toLowerCase();
     const prefix = [ROOT.replace(/\/+$/g, ''), requestedPrefix].filter(Boolean).join('/');
-    const [images, videos] = await Promise.all([resources('image', prefix), resources('video', prefix)]);
+    const [images, videos, cloudinaryFolders] = await Promise.all([
+      resources('image', prefix),
+      resources('video', prefix),
+      listCloudinaryFolders(requestedPrefix),
+    ]);
     const all = [
       ...images.map((item) => ({ ...item, kind: 'image' })),
       ...videos.map((item) => ({ ...item, kind: 'video' })),
@@ -48,6 +63,14 @@ export default async function handler(req, res) {
       return !query || path.toLowerCase().includes(query);
     });
     const folders = new Map();
+    for (const folder of cloudinaryFolders) {
+      const fullFolder = String(folder.path || '').replace(/^\/+|\/+$/g, '');
+      const relativeFolder = fullFolder.startsWith(`${ROOT}/`) ? fullFolder.slice(ROOT.length + 1) : fullFolder;
+      const child = requestedPrefix && relativeFolder.startsWith(`${requestedPrefix}/`)
+        ? relativeFolder.slice(requestedPrefix.length + 1).split('/')[0]
+        : relativeFolder.split('/')[0];
+      if (child) folders.set(child, { name: child, path: [requestedPrefix, child].filter(Boolean).join('/') });
+    }
     const imageItems = [];
     const videoItems = [];
     for (const item of all) {
