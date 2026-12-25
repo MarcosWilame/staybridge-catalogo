@@ -52,7 +52,11 @@ export default async function handler(req, res) {
     const videoItems = [];
     for (const item of all) {
       const fullPath = `${item.public_id}${item.format ? `.${item.format}` : ''}`;
-      const relative = fullPath.startsWith(`${ROOT}/`) ? fullPath.slice(ROOT.length + 1) : fullPath;
+      const relativeToRoot = fullPath.startsWith(`${ROOT}/`) ? fullPath.slice(ROOT.length + 1) : fullPath;
+      const prefixPath = requestedPrefix ? `${requestedPrefix}/` : '';
+      const relative = relativeToRoot.startsWith(prefixPath)
+        ? relativeToRoot.slice(prefixPath.length)
+        : relativeToRoot;
       const parts = relative.split('/');
       if (parts.length > 1) {
         const folderName = parts[0];
