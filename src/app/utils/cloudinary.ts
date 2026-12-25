@@ -71,7 +71,10 @@ export async function uploadMediaToCloudinary(file: File, relativePath?: string)
   const cleanPath = (relativePath || file.name).replaceAll('\\', '/').replace(/^\/+/, '');
   const parts = cleanPath.split('/').filter(Boolean);
   const fileName = parts.pop() || file.name;
-  formData.append('folder', [CLOUDINARY_FOLDER, parts.join('/')].filter(Boolean).join('/'));
+  const folderPath = [CLOUDINARY_FOLDER, parts.join('/')].filter(Boolean).join('/');
+  formData.append('folder', folderPath);
+  // Keep the selected folder hierarchy visible in Cloudinary's folder browser.
+  formData.append('asset_folder', folderPath);
   formData.append('public_id', fileName.replace(/\.[^.]+$/, ''));
 
   const response = await fetch(
