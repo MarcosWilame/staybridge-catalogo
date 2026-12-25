@@ -55,10 +55,9 @@ import {
   type StorageFolderItem,
   type StorageImageItem,
   type StorageVideoItem,
-  uploadLibraryImageToStorage,
-  uploadLibraryVideoToStorage,
 } from '../data/supabaseProperties';
 import { buildEuroPrice, formatEuroPrice, getPricePeriod, getPriceValue } from '../utils/price';
+import { uploadMediaToCloudinary } from '../utils/cloudinary';
 import {
   getRecoveryDaysLeft,
   isInRecovery,
@@ -433,10 +432,7 @@ export function AdminPage() {
         const filePath = file.webkitRelativePath || file.name;
 
         try {
-          const upload = file.type.startsWith('video/')
-            ? uploadLibraryVideoToStorage
-            : uploadLibraryImageToStorage;
-          await upload({ file, accessToken: session.access_token, relativePath: filePath });
+          await uploadMediaToCloudinary(file, filePath);
 
           uploadedCount += 1;
         } catch (error) {
@@ -1043,7 +1039,7 @@ export function AdminPage() {
 
   useEffect(() => {
     if (adminView === 'library' && session && !storageFolderPath) {
-      void handleOpenStorageFolder('library');
+      void handleOpenStorageFolder('');
     }
     if (adminView === 'trash') {
       setStatusFilter('trash');

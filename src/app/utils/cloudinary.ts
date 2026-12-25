@@ -56,6 +56,10 @@ export function preloadImage(src: string | undefined) {
 }
 
 export async function uploadImageToCloudinary(file: File) {
+  return uploadMediaToCloudinary(file);
+}
+
+export async function uploadMediaToCloudinary(file: File, relativePath?: string) {
   if (!isCloudinaryConfigured()) {
     throw new Error('Cloudinary nao configurado');
   }
@@ -63,10 +67,14 @@ export async function uploadImageToCloudinary(file: File) {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-  formData.append('folder', CLOUDINARY_FOLDER);
+  const cleanPath = (relativePath || file.name).replaceAll('\\', '/').replace(/^\/+/, '');
+  const parts = cleanPath.split('/').filter(Boolean);
+  const fileName = parts.pop() || file.name;
+  formData.append('folder', [CLOUDINARY_FOLDER, parts.join('/')].filter(Boolean).join('/'));
+  formData.append('public_id', fileName.replace(/\.[^.]+$/, ''));
 
   const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${file.type.startsWith('video/') ? 'video' : 'image'}/upload`,
     {
       method: 'POST',
       body: formData,
