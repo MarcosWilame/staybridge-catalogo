@@ -429,7 +429,8 @@ export function AdminPage() {
 
       for (const [index, file] of mediaFiles.entries()) {
         setLibraryUploadProgress(`${index + 1}/${mediaFiles.length}`);
-        const filePath = file.webkitRelativePath || file.name;
+        const selectedPath = file.webkitRelativePath || file.name;
+        const filePath = [storageFolderPath, selectedPath].filter(Boolean).join('/');
 
         try {
           await uploadMediaToCloudinary(file, filePath);
@@ -468,7 +469,7 @@ export function AdminPage() {
       }
 
       if (isStorageBrowserOpen) {
-        void handleOpenStorageFolder('');
+        void handleOpenStorageFolder(storageFolderPath);
       }
     } catch (error) {
       const message =
