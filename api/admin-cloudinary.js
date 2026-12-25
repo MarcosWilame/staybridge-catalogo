@@ -67,7 +67,13 @@ export default async function handler(req, res) {
         videoItems.push({ name: parts[0], path: [requestedPrefix, parts[0]].filter(Boolean).join('/'), url: item.secure_url });
       }
     }
-    return res.status(200).json({ folders: [...folders.values()], images: imageItems, videos: videoItems });
+    const natural = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+    const sortByName = (a, b) => natural.compare(a.name, b.name);
+    return res.status(200).json({
+      folders: [...folders.values()].sort(sortByName),
+      images: imageItems.sort(sortByName),
+      videos: videoItems.sort(sortByName),
+    });
   } catch (error) {
     return res.status(502).json({ error: 'Falha ao consultar Cloudinary', detail: String(error.message || error).slice(0, 500) });
   }
