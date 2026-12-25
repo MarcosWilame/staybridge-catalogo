@@ -59,7 +59,10 @@ export default async function handler(req, res) {
       ...images.map((item) => ({ ...item, kind: 'image' })),
       ...videos.map((item) => ({ ...item, kind: 'video' })),
     ].filter((item) => {
-      const path = `${item.public_id}${item.format ? `.${item.format}` : ''}`;
+      const assetPath = item.asset_folder
+        ? `${item.asset_folder}/${item.display_name || item.public_id.split('/').pop()}`
+        : item.public_id;
+      const path = `${assetPath}${item.format ? `.${item.format}` : ''}`;
       return !query || path.toLowerCase().includes(query);
     });
     const folders = new Map();
@@ -74,7 +77,7 @@ export default async function handler(req, res) {
     const imageItems = [];
     const videoItems = [];
     for (const item of all) {
-      const fullPath = `${item.public_id}${item.format ? `.${item.format}` : ''}`;
+      const fullPath = `${item.asset_folder || item.public_id}${item.format ? `.${item.format}` : ''}`;
       const relativeToRoot = fullPath.startsWith(`${ROOT}/`) ? fullPath.slice(ROOT.length + 1) : fullPath;
       const prefixPath = requestedPrefix ? `${requestedPrefix}/` : '';
       const relative = relativeToRoot.startsWith(prefixPath)
