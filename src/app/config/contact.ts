@@ -8,5 +8,10 @@ export function getWhatsAppUrl(message?: string) {
 }
 
 export function openWhatsApp(message?: string) {
-  window.open(getWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
+  const url = getWhatsAppUrl(message);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  anchor.click();
 }
